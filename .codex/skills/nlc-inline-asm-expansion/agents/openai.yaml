@@ -1,0 +1,4 @@
+interface:
+  display_name: "NLC Inline ASM Expansion"
+  short_description: "Expand NLC RVV intrinsic calls into inline asm C++ artifacts."
+  default_prompt: "Use nlc-inline-asm-expansion to transform an NLC intrinsic-stage C++ artifact into an inline asm C++ artifact by mechanically expanding RVV intrinsic wrappers."

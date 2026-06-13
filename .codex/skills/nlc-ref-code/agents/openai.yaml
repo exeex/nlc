@@ -1,0 +1,4 @@
+interface:
+  display_name: "NLC Ref Code"
+  short_description: "Generate scalar C++ reference code"
+  default_prompt: "Use $nlc-ref-code to generate UNIT.ref.hpp/.cpp scalar C++ reference code from UNIT.idea.md."

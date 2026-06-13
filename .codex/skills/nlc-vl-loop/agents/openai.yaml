@@ -1,0 +1,4 @@
+interface:
+  display_name: "NLC VL Loop"
+  short_description: "Rewrite loops to fixed lanes with remaining tails"
+  default_prompt: "Use $nlc-vl-loop to rewrite scalar loops into nlc::vreg_traits<T>::lanes-stepped loops with remaining-based tail handling."

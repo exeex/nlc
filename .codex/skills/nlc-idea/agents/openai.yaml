@@ -1,0 +1,4 @@
+interface:
+  display_name: "NLC Idea Spec"
+  short_description: "Normalize natural language into UNIT.idea.md"
+  default_prompt: "Use $nlc-idea to turn this natural-language compiler request into UNIT.idea.md."

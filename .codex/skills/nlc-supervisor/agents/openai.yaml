@@ -1,0 +1,4 @@
+interface:
+  display_name: "NLC Supervisor"
+  short_description: "Orchestrate staged NLC IR lowering skills"
+  default_prompt: "Use $nlc-supervisor to run the NLC staged IR lowering pipeline for this request."

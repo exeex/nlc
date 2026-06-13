@@ -1,0 +1,4 @@
+interface:
+  display_name: "NLC Intrinsic Lowering"
+  short_description: "Lower operations to nlc_intrinsics.hpp calls"
+  default_prompt: "Use $nlc-intrinsic-lowering to replace internal operations with nlc intrinsics."

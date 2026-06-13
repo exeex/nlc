@@ -1,0 +1,4 @@
+interface:
+  display_name: "NLC Prefetch Pipeline"
+  short_description: "Add prefetch software pipeline to loops"
+  default_prompt: "Use $nlc-prefetch-pipeline to add software-pipeline prefetches to vl loops."

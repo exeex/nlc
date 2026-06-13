@@ -1,0 +1,4 @@
+interface:
+  display_name: "NLC Linearize C++"
+  short_description: "Split C++ expressions into one op per line"
+  default_prompt: "Use $nlc-linearize-cpp to rewrite reference C++ into one operation per line."
