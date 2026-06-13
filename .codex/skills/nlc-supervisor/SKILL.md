@@ -22,6 +22,7 @@ Use this default IR sequence:
   -> <unit>.prefetch.hpp   [and optional <unit>.prefetch.cpp]
   -> <unit>.intrinsic.hpp  [and optional <unit>.intrinsic.cpp and <unit>.intrinsic.s]
   -> <unit>.inline_asm.hpp [and optional <unit>.inline_asm.cpp and <unit>.inline_asm.s]
+  -> <unit>.inline_asm_opt.hpp [and optional <unit>.inline_asm_opt.cpp and <unit>.inline_asm_opt.s]
   -> <unit>.hpp           [and optional <unit>.cpp]
 ```
 
@@ -40,7 +41,8 @@ When dispatching `$nlc-idea`, require it to clarify proof-blocking choices befor
 - `<unit>.vl.hpp/.cpp -> <unit>.prefetch.hpp/.cpp`: use `$nlc-prefetch-pipeline`.
 - `<unit>.prefetch.hpp/.cpp -> <unit>.intrinsic.hpp/.cpp` and target assembly when requested: use `$nlc-intrinsic-lowering`.
 - `<unit>.intrinsic.hpp/.cpp -> <unit>.inline_asm.hpp/.cpp`: use `$nlc-inline-asm-expansion` when direct inline asm exposure, asm freezing, LLM scheduling, vsetvl cleanup, or real-hardware benchmarking is requested.
-- `<unit>.inline_asm.hpp/.cpp` or `<unit>.intrinsic.hpp/.cpp -> <unit>.hpp/.cpp`: finalize only when requested; prefer the last valid lowered stage requested by the idea contract.
+- `<unit>.inline_asm.hpp/.cpp -> <unit>.inline_asm_opt.hpp/.cpp`: use `$nlc-vsetvli-elimination` when vsetvli cleanup, asm optimization, or real-hardware benchmarking is requested.
+- `<unit>.inline_asm_opt.hpp/.cpp`, `<unit>.inline_asm.hpp/.cpp`, or `<unit>.intrinsic.hpp/.cpp -> <unit>.hpp/.cpp`: finalize only when requested; prefer the last valid lowered stage requested by the idea contract.
 
 ## Subagent Dispatch
 
@@ -64,6 +66,7 @@ After each stage:
 - For rv64/RVV `<unit>.intrinsic.s` outputs, confirm the assembly was generated from `<unit>.intrinsic.cpp` with LLVM/Clang `-O2`, not `-O0`, and compile an object with the same target flags when feasible.
 - For rv64/RVV executable validation, prefer installing prerequisites with `scripts/install_qemu_rv64.sh`, compiling with `riscv64-linux-gnu-g++ -std=c++20 -O2 -march=rv64gcv -mabi=lp64d`, and running with `qemu-riscv64 -L /usr/riscv64-linux-gnu`.
 - For inline-asm expansion, confirm `<unit>.inline_asm.cpp` is generated from `<unit>.intrinsic.cpp` plus `intrinsics/include/nlc_intrinsics_rvv.hpp`, `<unit>.inline_asm.s` is generated with `riscv64-linux-gnu-g++ -O2 -march=rv64gcv -mabi=lp64d`, the `.cpp` compiles with the same flags, and the expanded hot path no longer calls the expanded `nlc::` intrinsics.
+- For vsetvli elimination, confirm `<unit>.inline_asm_opt.cpp` preserves inline-asm traceability comments, has fewer textual `vsetvli` occurrences than `<unit>.inline_asm.cpp`, compiles with `riscv64-linux-gnu-g++ -O2 -march=rv64gcv -mabi=lp64d`, emits `<unit>.inline_asm_opt.s` with the same flags, and passes a QEMU proof against `<unit>.ref` when feasible.
 - For the idea stage, confirm `Status` is `complete` before dispatching ref generation.
 - For the idea stage, confirm the selected oracle matches the user's domain rather than defaulting blindly to libm. Examples include libm or MPFR for scalar math, PyTorch CPU or ONNX Runtime CPU for tensor operators, OpenCV CPU for image operators, and user-provided vectors for custom behavior.
 - For the idea stage, confirm tolerance is dtype-aware and operation-aware. Examples include around `1e-6`/`1e-5` for f32 math, around `1e-3` for f16, exact equality for integer/bitwise code, and accumulation-scaled tolerance for reductions or GEMM.
