@@ -843,6 +843,13 @@ inline T sub_ref(T lhs, T rhs) {
     }
     return output;
 }
+
+
+template <vreg_concept T>
+inline T sub_ref(T lhs, T rhs, std::size_t remaining) {
+    (void)remaining;
+    return sub_ref(lhs, rhs);
+}
 #endif
 
 template <class T>
@@ -889,6 +896,13 @@ inline T mul_ref(T lhs, T rhs) {
     }
     return output;
 }
+
+
+template <vreg_concept T>
+inline T mul_ref(T lhs, T rhs, std::size_t remaining) {
+    (void)remaining;
+    return mul_ref(lhs, rhs);
+}
 #endif
 
 template <class T>
@@ -906,9 +920,50 @@ inline T div_ref(T lhs, T rhs) {
     return lhs / rhs;
 }
 
+#if defined(__riscv) && defined(__riscv_vector)
+inline vreg<float> div_ref(vreg<float> lhs, vreg<float> rhs) {
+    setvlmax_hw<float>();
+    vreg<float> output;
+    asm volatile("vfdiv.vv %0, %1, %2"
+                 : "=vr"(output)
+                 : "vr"(lhs), "vr"(rhs));
+    return output;
+}
+
+inline vreg<float> div_ref(vreg<float> lhs, vreg<float> rhs,
+                           std::size_t remaining) {
+    setvl_hw<float>(remaining);
+    vreg<float> output;
+    asm volatile("vfdiv.vv %0, %1, %2"
+                 : "=vr"(output)
+                 : "vr"(lhs), "vr"(rhs));
+    return output;
+}
+#else
+template <vreg_concept T>
+inline T div_ref(T lhs, T rhs) {
+    T output{};
+    for (std::size_t i = 0; i < T::lanes; ++i) {
+        output.data[i] = lhs.data[i] / rhs.data[i];
+    }
+    return output;
+}
+
+template <vreg_concept T>
+inline T div_ref(T lhs, T rhs, std::size_t remaining) {
+    (void)remaining;
+    return div_ref(lhs, rhs);
+}
+#endif
+
 template <class T>
 inline T div(T lhs, T rhs) {
     return div_ref(lhs, rhs);
+}
+
+template <class T>
+inline T div(T lhs, T rhs, std::size_t remaining) {
+    return div_ref(lhs, rhs, remaining);
 }
 
 template <class T>

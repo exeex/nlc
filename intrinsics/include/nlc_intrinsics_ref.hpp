@@ -155,8 +155,19 @@ inline T sub_ref(T lhs, T rhs) {
 }
 
 template <class T>
+inline T sub_ref(T lhs, T rhs, std::size_t remaining) {
+    (void)remaining;
+    return sub_ref(lhs, rhs);
+}
+
+template <class T>
 inline T sub(T lhs, T rhs) {
     return sub_ref(lhs, rhs);
+}
+
+template <class T>
+inline T sub(T lhs, T rhs, std::size_t remaining) {
+    return sub_ref(lhs, rhs, remaining);
 }
 
 template <class T>
@@ -174,8 +185,19 @@ inline T mul_ref(T lhs, T rhs) {
 }
 
 template <class T>
+inline T mul_ref(T lhs, T rhs, std::size_t remaining) {
+    (void)remaining;
+    return mul_ref(lhs, rhs);
+}
+
+template <class T>
 inline T mul(T lhs, T rhs) {
     return mul_ref(lhs, rhs);
+}
+
+template <class T>
+inline T mul(T lhs, T rhs, std::size_t remaining) {
+    return mul_ref(lhs, rhs, remaining);
 }
 
 template <class T>
@@ -183,9 +205,29 @@ inline T div_ref(T lhs, T rhs) {
     return lhs / rhs;
 }
 
+template <vreg_concept T>
+inline T div_ref(T lhs, T rhs) {
+    T output{};
+    for (std::size_t i = 0; i < T::lanes; ++i) {
+        output.data[i] = lhs.data[i] / rhs.data[i];
+    }
+    return output;
+}
+
+template <class T>
+inline T div_ref(T lhs, T rhs, std::size_t remaining) {
+    (void)remaining;
+    return div_ref(lhs, rhs);
+}
+
 template <class T>
 inline T div(T lhs, T rhs) {
     return div_ref(lhs, rhs);
+}
+
+template <class T>
+inline T div(T lhs, T rhs, std::size_t remaining) {
+    return div_ref(lhs, rhs, remaining);
 }
 
 template <class T>
